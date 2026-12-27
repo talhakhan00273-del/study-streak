@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Streak</title>
+<meta name="claude:search" content="A daily routine and habit tracker for students by Talha Nazir. Tick off study habits, earn XP and badges, run a focus timer, count down to an exam and view a progress dashboard. A colourful gamified study planner.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f0efff;--card:#fff;--ink:#1c1650;--soft:#5d588a;--line:#d8d4f5;--a:#5b35e8;--on:#fff;--hot:#ffd43b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#120e2e;--card:#1d1845;--ink:#f3f1ff;--soft:#b3aedb;--line:#37306e;--a:#a48dff;--on:#120e2e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#120e2e;--card:#1d1845;--ink:#f3f1ff;--soft:#b3aedb;--line:#37306e;--a:#a48dff;--on:#120e2e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:540px;margin:auto;padding:20px 16px 40px}h1{font-size:2.6rem;line-height:1.1;font-weight:800;margin:0}h2{font-size:1.25rem;margin:26px 0 8px}p{margin:4px 0;color:var(--soft)}
+.hero{background:linear-gradient(140deg,#4420c9,#8b2fd0);color:#fff;border-radius:24px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}.hero p{color:#fff}
+.ring{width:132px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--hot) calc(var(--p)*1%),#ffffff33 0);transition:background .3s}
+.ring b{width:104px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#3b1aa8;color:#fff;font-size:1.9rem;font-variant-numeric:tabular-nums}
+progress{width:100%;accent-color:var(--a)}.hero progress{accent-color:var(--hot)}
+nav{display:flex;gap:8px;margin:14px 0}nav button{flex:1}
+button,input{font:inherit;border-radius:12px;padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer}button[aria-pressed=true],.main{background:var(--a);color:var(--on);border-color:var(--a)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.row{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.row label{flex:1;display:flex;gap:12px;align-items:center;padding:6px 0;cursor:pointer}
+input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--a)}input:checked+span{text-decoration:line-through;color:var(--soft)}
+.add{display:flex;gap:8px;padding-top:10px}.add input{flex:1;min-width:0}
+.c{text-align:center}.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.timer{margin:auto;background:conic-gradient(var(--a) calc(var(--p)*1%),var(--line) 0);width:170px}.timer b{width:142px;background:var(--card);color:var(--ink);font-size:2.4rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;color:var(--soft)}.grid b{display:block;font-size:1.7rem;color:var(--ink)}
+.grid div.got{background:var(--hot);color:#2b2100;border-color:var(--hot)}.grid .got b{color:#2b2100}
+#heat{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}#heat i{aspect-ratio:1;border-radius:6px;background:var(--line);position:relative;overflow:hidden}#heat i::after{content:"";position:absolute;inset:0;background:var(--a);opacity:var(--o)}
+.confetti{position:fixed;top:-12px;width:8px;height:14px;pointer-events:none;animation:fall 2s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div><h1>Study Streak</h1><p><strong>Made by Talha Nazir</strong></p><p id="hello"></p><p id="streak" style="font-size:1.5rem;font-weight:800"></p></div>
+<div class="ring" id="ring"><b id="pct"></b></div>
+<div style="width:100%"><p id="level"></p><progress id="xp" max="200" aria-label="Progress to next level"></progress></div>
+</header>
+<nav><button data-v="today">Today</button><button data-v="focus">Focus</button><button data-v="dashboard">Dashboard</button></nav>
+<section id="today">
+<p id="msg" aria-live="polite"></p>
+<div class="box"><div id="list"></div><form class="add" id="add"><input id="new" placeholder="Add your own task" aria-label="New task" maxlength="60"><button class="main">Add task</button></form></div>
+<h2>Exam countdown</h2>
+<div class="box"><input type="date" id="exam" aria-label="Exam date"><p id="left"></p></div>
+<h2>Your name</h2>
+<div class="box"><input id="name" placeholder="Type your name" aria-label="Your name" maxlength="30"></div>
+</section>
+<section id="focus" class="c">
+<div class="btns"><button data-m="25">25 minutes</button><button data-m="50">50 minutes</button><button data-m="5">5-minute break</button></div>
+<div class="ring timer" id="tring"><b id="time"></b></div>
+<p id="mode" aria-live="polite">Put your phone away and press Start.</p>
+<div class="btns"><button class="main" id="go">Start</button><button id="reset">Reset</button></div>
+</section>
+<section id="dashboard">
+<div class="grid" id="stats"></div>
+<h2>Last 30 days</h2><div class="box"><div id="heat"></div><p>Darker means more done. The last square is today.</p></div>
+<h2>Task consistency</h2><div class="box" id="rates"></div>
+<h2>Badges</h2><div class="grid" id="badges"></div>
+</section>
+<p class="c" style="margin-top:20px">Your progress is saved only in this browser.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),all=q=>[...document.querySelectorAll(q)];
+let s={tasks:["Revise today’s class notes","Study the hardest subject for 25 minutes","Finish homework","Read for 15 minutes","Pack your bag for tomorrow","Go to bed on time"],days:{}};
+try{s=JSON.parse(localStorage.getItem("streak"))||s}catch(e){}
+const store=()=>{try{localStorage.setItem("streak",JSON.stringify(s))}catch(e){}};
+const date=n=>{const d=new Date();d.setDate(d.getDate()-n);return d},key=(n=0)=>date(n).toLocaleDateString("en-CA"),num=k=>Date.parse(k)/864e5;
+const day=()=>s.days[key()]||{done:[]};
+const mins=d=>d?(d.mins??(d.focus||0)*25):0;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function pct(i){const d=s.days[key(i)];if(!d)return 0;const done=d.done||[],n=i?done.length:s.tasks.filter(t=>done.includes(t)).length,total=i?d.total||s.tasks.length:s.tasks.length;return total?Math.min(100,Math.round(n/total*100)):0}
+function update(d){d.total=s.tasks.length;d.full=d.total>0&&s.tasks.every(t=>d.done.includes(t));s.days[key()]=d;store();draw()}
+function party(){for(let i=0;i<60;i++){const c=el("i",null,"confetti");c.style.left=Math.random()*100+"%";c.style.background=["#ffd43b","#ff5fa2","#35d0ba","#7c5cff"][i%4];c.style.animationDelay=Math.random()*.6+"s";document.body.append(c);setTimeout(()=>c.remove(),2800)}}
+function card([v,l,got]){const e=el("div",null,got?"got":"");e.append(el("b",v),l);return e}
+function draw(){
+const d=day(),p=pct(0);
+$("list").replaceChildren(...s.tasks.map(t=>{
+const r=el("div",null,"row"),l=el("label"),c=el("input"),b=el("button","×");
+c.type="checkbox";c.checked=d.done.includes(t);
+c.onchange=()=>{const was=day().full;update({...day(),done:c.checked?[...day().done,t]:day().done.filter(v=>v!==t)});if(!was&&day().full)party()};
+b.setAttribute("aria-label","Remove "+t);b.onclick=()=>{s.tasks=s.tasks.filter(v=>v!==t);update(day())};
+l.append(c,el("span",t));r.append(l,b);return r}));
+const keys=Object.keys(s.days).sort(),full=keys.filter(k=>s.days[k].full);
+let best=0,run=0,prev;full.forEach(k=>{run=num(k)-prev===1?run+1:1;prev=num(k);best=Math.max(best,run)});
+let streak=0,i=s.days[key()]?.full?0:1;while(s.days[key(i)]?.full){streak++;i++}
+const ticks=keys.reduce((a,k)=>a+(s.days[k].done||[]).length,0),total=keys.reduce((a,k)=>a+mins(s.days[k]),0),xp=ticks*10+total;
+$("ring").style.setProperty("--p",p);$("pct").textContent=p+"%";
+$("streak").textContent="🔥 "+streak+"-day streak";
+$("level").textContent="Level "+(Math.floor(xp/200)+1)+", "+xp+" XP";$("xp").value=xp%200;
+$("hello").textContent=s.name?"Keep going, "+s.name+"!":"";
+$("msg").textContent=p===100?"All done today. You showed up for yourself! 🎉":p>=50?"More than halfway. Finish strong.":"Start with the easiest task. Momentum comes next.";
+const span=keys.length?Math.min(30,num(key())-num(keys[0])+1):1,recent=[...Array(span).keys()],week=recent.slice(0,7);
+$("stats").replaceChildren(...[[Math.round(week.reduce((a,i)=>a+pct(i),0)/week.length)+"%","average, up to 7 days"],[best,"best streak in days"],[full.length,"perfect days"],[total,"total focus minutes"]].map(card));
+$("heat").replaceChildren(...[...Array(30).keys()].reverse().map(i=>{const e=el("i");e.style.setProperty("--o",pct(i)/100);e.title=key(i)+": "+pct(i)+"%";return e}));
+$("rates").replaceChildren(...s.tasks.map(t=>{const r=Math.round(recent.filter(i=>s.days[key(i)]?.done?.includes(t)).length/span*100),e=el("p",t+": "+r+"%"),g=el("progress");g.max=100;g.value=r;e.append(g);return e}));
+$("badges").replaceChildren(...[["🌱","First task done",ticks>0],["⭐","One perfect day",full.length>0],["🔥","3-day streak",best>=3],["🏆","7-day streak",best>=7],["🧠","100 focus minutes",total>=100],["👑","30-day streak",best>=30]].map(([v,l,g])=>card([v,l+(g?", earned":", locked"),g])));
+const ex=s.exam?num(s.exam)-num(key()):null;
+$("left").textContent=ex===null?"Pick your exam date to see the days left.":ex>1?ex+" days left. A little every day.":ex===1?"Your exam is tomorrow. Sleep well.":ex===0?"Exam day. Good luck!":"That date has passed. Pick the next one.";
+}
+$("add").onsubmit=e=>{e.preventDefault();const v=$("new").value.trim();if(v&&!s.tasks.includes(v)){s.tasks.push(v);$("new").value="";update(day())}};
+$("exam").value=s.exam||"";$("exam").onchange=e=>{s.exam=e.target.value;store();draw()};
+$("name").value=s.name||"";$("name").oninput=e=>{s.name=e.target.value.trim();store();$("hello").textContent=s.name?"Keep going, "+s.name+"!":""};
+let len=25,left=1500,end=0,h=0;
+function show(){$("time").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");$("tring").style.setProperty("--p",100-left/(len*60)*100)}
+function stop(){clearInterval(h);h=0;$("go").textContent="Start"}
+function set(m){stop();len=m;left=m*60;all("[data-m]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m===m));show()}
+all("[data-m]").forEach(b=>b.onclick=()=>set(+b.dataset.m));
+$("reset").onclick=()=>set(len);
+$("go").onclick=()=>{if(h){stop();return}if(!left)left=len*60;end=Date.now()+left*1000;$("go").textContent="Pause";h=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));show();if(left)return;stop();if(len>5){const d=day();update({...d,mins:mins(d)+len,focus:(d.focus||0)+1});party();$("mode").textContent="Great focus! Take a 5-minute break."}else $("mode").textContent="Break over. Back to it."},500)};
+function view(){const v=["focus","dashboard"].includes(location.hash.slice(1))?location.hash.slice(1):"today";["today","focus","dashboard"].forEach(n=>$(n).hidden=n!==v);all("[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))}
+all("[data-v]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.v;view()});
+addEventListener("hashchange",view);document.addEventListener("visibilitychange",()=>{if(!document.hidden)draw()});
+view();set(25);draw();
+</script>
+</body>
+</html>
